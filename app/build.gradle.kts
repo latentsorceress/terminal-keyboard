@@ -16,8 +16,8 @@ android {
         applicationId = "org.terminalkeyboard.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2502
-        versionName = "2.5.2"
+        versionCode = 2503
+        versionName = "2.5.3"
     }
 
     signingConfigs {

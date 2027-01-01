@@ -27,6 +27,7 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.core.content.edit
 import androidx.core.graphics.Insets
@@ -65,6 +66,16 @@ class Root(context: Context, palette: Palette, val toolbar: Toolbar, val keyboar
     private var resizer: Resizer? = null
     private var bars = Insets.NONE
 
+    /** Android draws logins on top of the window, so popups of the keys that reach them need a window above it. */
+    private val above = object : View(context) {
+        override fun onDraw(canvas: Canvas) = drawOverlay(canvas)
+    }
+    private val aboveWindow = PopupWindow(above).apply {
+        isTouchable = false
+        isClippingEnabled = false
+        animationStyle = 0
+    }
+
     /** The empty space beside the keyboard, as a part of the width. */
     var emptyLeft = 0f
     var emptyRight = 0f
@@ -78,6 +89,10 @@ class Root(context: Context, palette: Palette, val toolbar: Toolbar, val keyboar
         addView(toolbar, LayoutParams(LayoutParams.MATCH_PARENT, dp(42)))
         addView(keyboard, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         setPadding(0, 0, 0, dp(4))
+        viewTreeObserver.addOnPreDrawListener {
+            updateAbove()
+            true
+        }
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
             val new = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             if (new != bars) {
@@ -160,6 +175,27 @@ class Root(context: Context, palette: Palette, val toolbar: Toolbar, val keyboar
             it.draw(canvas, keyboard)
             return
         }
+        drawOverlay(canvas)
+    }
+
+    /** Only there while it's needed, because Android ignores taps on logins below another window. */
+    private fun updateAbove() {
+        val show = toolbar.visibility == VISIBLE && toolbar.hasAutofill && keyboard.reachesAbove()
+        if (show && !aboveWindow.isShowing) {
+            val position = IntArray(2).also(::getLocationInWindow)
+            aboveWindow.width = width
+            aboveWindow.height = keyboard.top
+            aboveWindow.showAtLocation(this, Gravity.NO_GRAVITY, position[0], position[1])
+        } else if (!show && aboveWindow.isShowing) aboveWindow.dismiss()
+        if (show) above.invalidate()
+    }
+
+    override fun onDetachedFromWindow() {
+        aboveWindow.dismiss()
+        super.onDetachedFromWindow()
+    }
+
+    private fun drawOverlay(canvas: Canvas) {
         canvas.save()
         canvas.translate(keyboard.left.toFloat(), keyboard.top.toFloat())
         keyboard.drawOverlay(canvas)
@@ -311,6 +347,8 @@ class Toolbar(
     }
 
     private var pinned: View? = null
+
+    val hasAutofill get() = pinned != null || chips.hasAutofill
 
     /** Logins from the password manager. [pin] stays on the left while the others scroll. */
     fun setAutofill(pin: View?, others: List<View>) {

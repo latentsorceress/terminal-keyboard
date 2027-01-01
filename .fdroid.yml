@@ -12,14 +12,14 @@ RepoType: git
 Repo: https://github.com/latentsorceress/terminal-keyboard.git
 
 Builds:
-  - versionName: 2.5.2
-    versionCode: 2502
-    commit: v2.5.2
+  - versionName: 2.5.3
+    versionCode: 2503
+    commit: v2.5.3
     subdir: app
     gradle:
       - yes
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 2.5.2
-CurrentVersionCode: 2502
+CurrentVersion: 2.5.3
+CurrentVersionCode: 2503

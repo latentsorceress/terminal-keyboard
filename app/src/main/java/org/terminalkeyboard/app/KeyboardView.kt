@@ -339,16 +339,25 @@ class KeyboardView(
                     else if (key != null) drawText(canvas, choice, center, popup.area.centerY(), popup.cell - 4 * density, 15f, color)
                     else drawText(canvas, visible(choice), center, popup.area.centerY(), popup.cell, 21f, color)
                 }
-            } else if (touch.target.key.type == KeyType.TEXT && touch.target.key.main.isNotEmpty() &&
-                !touch.swiping && !touch.done
-            ) {
-                val area = popupArea(touch.target.area, 1, 42 * density)
+            } else if (hasPreview(touch)) {
+                val area = previewArea(touch)
                 drawBubble(canvas, area)
                 val label = touch.target.key.text(modifiers, locale)
                 drawText(canvas, visible(label), area.centerX(), area.centerY(), area.width(), 26f, palette.keyText, look.bold)
             }
         }
     }
+
+    /** Whether a popup or preview covers something above the keys. */
+    fun reachesAbove() = touches.values.any { touch ->
+        val area = touch.popup?.area ?: if (hasPreview(touch)) previewArea(touch) else null
+        area != null && area.top < 0
+    }
+
+    private fun hasPreview(touch: Touch) = touch.target.key.type == KeyType.TEXT && touch.target.key.main.isNotEmpty() &&
+        !touch.swiping && !touch.done
+
+    private fun previewArea(touch: Touch) = popupArea(touch.target.area, 1, 42 * density)
 
     private fun drawBubble(canvas: Canvas, area: RectF) {
         fill.color = palette.specialKey

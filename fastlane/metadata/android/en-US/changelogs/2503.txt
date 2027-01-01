@@ -1,0 +1,1 @@
+• Logins from a password manager no longer cover the popups of the top row
