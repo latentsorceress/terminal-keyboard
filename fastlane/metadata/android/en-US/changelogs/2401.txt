@@ -1,0 +1,3 @@
+• Save your settings and dictionaries to a file, and restore them
+• Choose which voice input app the microphone key opens, such as Google voice typing
+• Removed the setting to swap the sides of the PC layout

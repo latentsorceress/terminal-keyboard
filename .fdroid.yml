@@ -1,0 +1,25 @@
+# Build recipe for F-Droid. For the submission, copy it to metadata/org.terminalkeyboard.app.yml in fdroiddata.
+Categories:
+  - Keyboard & IME
+License: Apache-2.0
+AuthorName: latentsorceress
+SourceCode: https://gitlab.com/latentsorceress/terminal-keyboard
+IssueTracker: https://gitlab.com/latentsorceress/terminal-keyboard/-/issues
+
+AutoName: Terminal Keyboard
+
+RepoType: git
+Repo: https://gitlab.com/latentsorceress/terminal-keyboard.git
+
+Builds:
+  - versionName: 2.5.2
+    versionCode: 2502
+    commit: v2.5.2
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 2.5.2
+CurrentVersionCode: 2502

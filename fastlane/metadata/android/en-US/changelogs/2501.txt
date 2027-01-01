@@ -1,0 +1,3 @@
+• New setting for password managers: keep their button to the left of your logins, or show only the button
+• Logins are centered above the keys, and no longer missing when the keyboard has just started
+• Settings are split into pages, and no longer crash now and then when the phone is turned

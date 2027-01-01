@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Terminal Keyboard</string>
+    <color name="icon_background">#25304F</color>
+    <style name="Theme.App" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

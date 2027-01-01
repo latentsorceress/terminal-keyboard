@@ -1,0 +1,1 @@
+• Clear all in the clipboard history is now a proper button

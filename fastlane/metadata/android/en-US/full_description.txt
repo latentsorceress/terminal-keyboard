@@ -1,0 +1,18 @@
+A PC keyboard for Android: Tab, Ctrl, Alt, Meta, Esc, arrows and function keys, with swipe typing, emoji, voice input and clipboard history.
+
+I initially used to swap to the old Hacker's Keyboard, and needed a replacement for that. Then this one evolved into my main keyboard. Its layouts are inspired by Hacker's Keyboard, by Klaus Weidner.
+
+<ul>
+<li>Full PC layout in 42 languages and variants, including Dvorak and Neo 2</li>
+<li>Compact layout with bigger letters</li>
+<li>Swipe typing, suggestions and auto-correct in 9 languages</li>
+<li>Emoji search</li>
+<li>Clipboard history that clears itself</li>
+<li>Logins from your password manager (Android 11 or later)</li>
+<li>Voice input through another app, such as Google voice typing or FUTO Voice Input</li>
+<li>Backup of settings and dictionaries to a file</li>
+<li>Adjustable height, width and key spacing</li>
+<li>Themes: light, dark, black, Holo, Gingerbread, Stone, classic grey and big yellow</li>
+</ul>
+
+No internet permission, ads or tracking.

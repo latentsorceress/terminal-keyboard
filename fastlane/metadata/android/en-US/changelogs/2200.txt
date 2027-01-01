@@ -1,0 +1,5 @@
+• Search emoji: hold Enter, choose emoji, then tap the magnifying glass
+• The search knows the language of your keyboard and English
+• Swipe a word to search for it, or press Enter to insert the first result
+• Fixed a crash on every key press on Android 8
+• More private: nothing is copied to a new phone, and private tabs never add words to your dictionary
