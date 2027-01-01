@@ -45,7 +45,7 @@ Klaus Weidner.
 ## Updates
 
 The app can't look for updates, since it has no internet permission. [Obtainium](https://github.com/ImranR98/Obtainium)
-can do it: add `https://gitlab.com/latentsorceress/terminal-keyboard` there, and it tells you about new releases.
+can do it: add `https://github.com/latentsorceress/terminal-keyboard` there, and it tells you about new releases.
 
 ## Using the space bar
 

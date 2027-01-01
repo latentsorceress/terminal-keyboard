@@ -3,13 +3,13 @@ Categories:
   - Keyboard & IME
 License: Apache-2.0
 AuthorName: latentsorceress
-SourceCode: https://gitlab.com/latentsorceress/terminal-keyboard
-IssueTracker: https://gitlab.com/latentsorceress/terminal-keyboard/-/issues
+SourceCode: https://github.com/latentsorceress/terminal-keyboard
+IssueTracker: https://github.com/latentsorceress/terminal-keyboard/issues
 
 AutoName: Terminal Keyboard
 
 RepoType: git
-Repo: https://gitlab.com/latentsorceress/terminal-keyboard.git
+Repo: https://github.com/latentsorceress/terminal-keyboard.git
 
 Builds:
   - versionName: 2.5.2

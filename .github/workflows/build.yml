@@ -1,0 +1,121 @@
+# Every pull request and push to main: unit tests, lint and builds. A version tag such as v2.5.2 also makes a release with
+# a signed APK and the release notes from fastlane/metadata/android/en-US/changelogs.
+#
+# The release needs these secrets (Settings > Secrets and variables > Actions):
+#   KEYSTORE_FILE (the output of `base64 -w0 <keystore>`), KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
+# An update only installs over an app that was signed with the same key.
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v[0-9]*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew --no-daemon testDebugUnitTest
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew --no-daemon lintDebug
+
+  # Unsigned, the way F-Droid builds it
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew --no-daemon assembleRelease
+
+  # The version is the same everywhere, and it has release notes
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          NAME=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          CODE=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
+          echo "Version $NAME ($CODE)"
+          fail() { echo "::error::$1"; exit 1; }
+          grep -qx "CurrentVersion: $NAME" .fdroid.yml || fail ".fdroid.yml has another CurrentVersion"
+          grep -qx "CurrentVersionCode: $CODE" .fdroid.yml || fail ".fdroid.yml has another CurrentVersionCode"
+          NOTES="fastlane/metadata/android/en-US/changelogs/$CODE.txt"
+          [ -s "$NOTES" ] || fail "$NOTES is missing"
+          [ "$GITHUB_REF_TYPE" != tag ] || [ "$GITHUB_REF_NAME" = "v$NAME" ] || fail "The tag is $GITHUB_REF_NAME and not v$NAME"
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [test, lint, build, version]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - env:
+          KEYSTORE_FILE: ${{ secrets.KEYSTORE_FILE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_FILE" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::A signing secret is missing"; exit 1
+          fi
+          printf %s "$KEYSTORE_FILE" | base64 -d > release-ci.jks
+          printf 'storeFile=release-ci.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
+      - run: ./gradlew --no-daemon assembleRelease
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NAME=${GITHUB_REF_NAME#v}
+          CODE=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
+          FILE="TerminalKeyboard-$NAME.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$FILE"
+          sha256sum "$FILE" | tee "$FILE.sha256"
+          sed 's/^• /- /' "fastlane/metadata/android/en-US/changelogs/$CODE.txt" > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" "$FILE" "$FILE.sha256" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Terminal Keyboard $NAME" --notes-file "$RUNNER_TEMP/notes.md"
+      - if: always()
+        run: rm -f keystore.properties release-ci.jks
